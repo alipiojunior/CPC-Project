@@ -14,7 +14,7 @@ public class AnaliseOrdenacao extends JFrame {
     private JTextArea logArea;
     private JButton btnIniciar;
     private JComboBox<Integer> comboThreads;
-    private static final int[] TAMANHOS = {1000, 5000, 10000, 20000}; // Tamanhos dos arrays para o teste
+    private static final int[] TAMANHOS = {1000, 5000, 10000, 20000};
     private static final int AMOSTRAS = 5;
 
     public AnaliseOrdenacao() {
@@ -23,7 +23,6 @@ public class AnaliseOrdenacao extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
-        // Painel Superior (Controles)
         JPanel painelControles = new JPanel();
         painelControles.add(new JLabel("Núcleos/Threads:"));
         Integer[] threadsOptions = {2, 4, 8, 16};
@@ -37,7 +36,6 @@ public class AnaliseOrdenacao extends JFrame {
 
         add(painelControles, BorderLayout.NORTH);
 
-        // Área de Log
         logArea = new JTextArea();
         logArea.setEditable(false);
         JScrollPane scrollPane = new JScrollPane(logArea);
@@ -65,7 +63,6 @@ public class AnaliseOrdenacao extends JFrame {
                     for (int amostra = 1; amostra <= AMOSTRAS; amostra++) {
                         int[] arrayOriginal = gerarArrayAleatorio(tamanho);
 
-                        // Testes Seriais e Paralelos
                         executarTeste(csvWriter, "Bubble Sort", "Serial", tamanho, amostra, arrayOriginal, numThreads);
                         executarTeste(csvWriter, "Bubble Sort", "Paralelo", tamanho, amostra, arrayOriginal, numThreads);
                         
@@ -125,10 +122,6 @@ public class AnaliseOrdenacao extends JFrame {
         }
         return array;
     }
-
-    // =========================================================
-    // ALGORITMOS SERIAIS
-    // =========================================================
 
     private void bubbleSortSerial(int[] arr) {
         int n = arr.length;
@@ -215,10 +208,6 @@ public class AnaliseOrdenacao extends JFrame {
         return i + 1;
     }
 
-    // =========================================================
-    // ALGORITMOS PARALELOS
-    // =========================================================
-
     class MergeSortTask extends RecursiveAction {
         private int[] arr; private int l, r;
         public MergeSortTask(int[] arr, int l, int r) { this.arr = arr; this.l = l; this.r = r; }
@@ -244,7 +233,6 @@ public class AnaliseOrdenacao extends JFrame {
         }
     }
 
-    // Implementação final do Selection Sort Paralelo (Dividindo a busca do mínimo em Threads)
     class MinIndexTask extends RecursiveTask<Integer> {
         int[] arr; int start; int end;
         public MinIndexTask(int[] arr, int start, int end) { this.arr = arr; this.start = start; this.end = end; }
@@ -279,7 +267,6 @@ public class AnaliseOrdenacao extends JFrame {
         }
     }
 
-    // Implementação final do Bubble Sort Paralelo (Odd-Even Transposition Sort)
     class OddEvenTask extends RecursiveAction {
         int[] arr; int start; int end; AtomicBoolean isSorted;
         public OddEvenTask(int[] arr, int start, int end, AtomicBoolean isSorted) {
@@ -308,8 +295,8 @@ public class AnaliseOrdenacao extends JFrame {
         AtomicBoolean isSorted = new AtomicBoolean(false);
         while (!isSorted.get()) {
             isSorted.set(true);
-            pool.invoke(new OddEvenTask(arr, 1, arr.length, isSorted)); // Fase ímpar
-            pool.invoke(new OddEvenTask(arr, 0, arr.length, isSorted)); // Fase par
+            pool.invoke(new OddEvenTask(arr, 1, arr.length, isSorted));
+            pool.invoke(new OddEvenTask(arr, 0, arr.length, isSorted));
         }
     }
 
